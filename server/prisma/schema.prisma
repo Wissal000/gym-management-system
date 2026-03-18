@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+
+}
+
+model GymClass {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  capacity    Int // max participants
+  trainer     String? // trainer name or staffId if you have Staff model
+  startTime   DateTime // class start
+  endTime     DateTime // class end
+  image       String?
+
+  bookings Booking[]
+
+  createdAt DateTime @default(now())
+}
+
+model Booking {
+  id         String   @id @default(uuid())
+  name       String
+  email      String
+  phone      String?    // optional
+  status     Status     @default(PENDING)
+
+  gymClassId String
+  gymClass   GymClass   @relation(fields: [gymClassId], references: [id], onDelete: Cascade)
+
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Status {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
